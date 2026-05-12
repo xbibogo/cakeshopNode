@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜蜜时光 · 定制蛋糕</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #fff8f4; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #d2691e; }
+    .cakes { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 30px 0; }
+    .cake-card { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 20px; max-width: 300px; }
+    .cake-card h3 { margin-top: 0; color: #8b4513; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; }
+    select, input, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    button { background: #d2691e; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+    button:hover { background: #b8530e; }
+    .order-form { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 25px; max-width: 500px; margin: 0 auto; }
+    .success { color: green; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎂 定制你的专属蛋糕</h1>
+
+  <!-- 蛋糕列表 -->
+  <div class="cakes" id="cakeList"></div>
+
+  <!-- 下单表单 -->
+  <div class="order-form">
+    <h2>📋 填写订单</h2>
+    <div class="form-group">
+      <label>选择蛋糕</label>
+      <select id="cakeSelect">
+      </select>
+    </div>
+    <div class="form-group">
+      <label>尺寸</label>
+      <select id="sizeSelect">
+        <option value="small">小 (约4寸)</option>
+        <option value="medium">中 (约6寸)</option>
+        <option value="large">大 (约8寸)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>取货时间</label>
+      <input type="datetime-local" id="pickupTime" />
+    </div>
+    <div class="form-group">
+      <label>您的姓名</label>
+      <input type="text" id="customerName" required />
+    </div>
+    <div class="form-group">
+      <label>联系电话</label>
+      <input type="text" id="phone" required />
+    </div>
+    <div class="form-group">
+      <label>额外要求（留言）</label>
+      <textarea id="comments" rows="3" placeholder="例如：少糖、生日牌写“小明”"></textarea>
+    </div>
+    <button onclick="submitOrder()">提交订单</button>
+    <div id="orderMsg" class="success"></div>
+  </div>
+
+  <script>
+    let cakes = [];
+
+    // 加载蛋糕列表
+    async function loadCakes() {
+      const res = await fetch('/api/cakes');
+      cakes = await res.json();
+      const listDiv = document.getElementById('cakeList');
+      const select = document.getElementById('cakeSelect');
+      listDiv.innerHTML = '';
+      select.innerHTML = '';
+      cakes.forEach((cake) => {
+        // 卡片
+        const card = document.createElement('div');
+        card.className = 'cake-card';
+        card.innerHTML = `
+          <h3>${cake.name}</h3>
+          <p>${cake.description}</p>
+          <p>💰 小: ¥${cake.price_small} / 中: ¥${cake.price_medium} / 大: ¥${cake.price_large}</p>
+        `;
+        listDiv.appendChild(card);
+        // 下拉选项
+        const option = document.createElement('option');
+        option.value = cake.id;
+        option.textContent = cake.name;
+        select.appendChild(option);
+      });
+    }
+
+    // 提交订单
+    async function submitOrder() {
+      const cake_id = document.getElementById('cakeSelect').value;
+      const size = document.getElementById('sizeSelect').value;
+      const pickup_time = document.getElementById('pickupTime').value;
+      const customer_name = document.getElementById('customerName').value;
+      const phone = document.getElementById('phone').value;
+      const comments = document.getElementById('comments').value;
+
+      if (!customer_name || !phone || !pickup_time || !cake_id) {
+        document.getElementById('orderMsg').textContent = '请填写完整信息（请选择蛋糕、姓名、电话、取货时间）';
+        return;
+      }
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customer_name, phone, cake_id: parseInt(cake_id, 10), size, pickup_time, comments })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('orderMsg').textContent = '✅ ' + data.message;
+        // 清空部分字段
+        document.getElementById('pickupTime').value = '';
+        document.getElementById('comments').value = '';
+      } else {
+        document.getElementById('orderMsg').textContent = '❌ ' + (data.error || '提交失败');
+      }
+    }
+
+    loadCakes();
+  </script>
+</body>
+</html>
