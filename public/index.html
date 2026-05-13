@@ -1,88 +1,372 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>甜蜜时光 · 定制蛋糕</title>
   <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #fff8f4; margin: 0; padding: 20px; }
-    h1 { text-align: center; color: #d2691e; }
-    .cakes { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 30px 0; }
-    .cake-card { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 20px; max-width: 300px; }
-    .cake-card h3 { margin-top: 0; color: #8b4513; }
-    .form-group { margin-bottom: 15px; }
-    label { display: block; font-weight: bold; margin-bottom: 4px; }
-    select, input, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    button { background: #d2691e; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
-    button:hover { background: #b8530e; }
-    .order-form { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 25px; max-width: 500px; margin: 0 auto; }
-    .success { color: green; text-align: center; margin-top: 10px; }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --color-primary: #8B4513;
+      --color-primary-hover: #6B3410;
+      --color-bg: #fff8f4;
+      --color-surface: #ffffff;
+      --color-text: #1a1a1a;
+      --color-text-secondary: #4a4a4a;
+      --color-border: #b0a090;
+      --color-error: #c62828;
+      --color-success: #2e7d32;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 8px;
+      background: var(--color-text);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 0 0 4px 4px;
+      z-index: 1000;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+
+    h1 {
+      color: var(--color-primary);
+      font-size: 2rem;
+      margin: 0;
+    }
+
+    h2 {
+      color: var(--color-primary);
+      font-size: 1.5rem;
+      border-bottom: 2px solid var(--color-primary);
+      padding-bottom: 8px;
+      margin: 0 0 24px;
+    }
+
+    .cakes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin: 24px 0 40px;
+    }
+
+    .cake-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      max-width: 300px;
+      width: 100%;
+    }
+
+    .cake-card h3 {
+      margin: 0 0 8px;
+      color: var(--color-text);
+      font-size: 1.25rem;
+    }
+
+    .cake-card p {
+      margin: 6px 0;
+      color: var(--color-text-secondary);
+    }
+
+    .cake-card .price {
+      font-weight: bold;
+      color: var(--color-primary);
+    }
+
+    .order-form {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--color-text);
+    }
+
+    .hint {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      margin: 4px 0 0;
+    }
+
+    .error-message {
+      font-size: 0.875rem;
+      color: var(--color-error);
+      margin: 4px 0 0;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--color-border);
+      border-radius: 6px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--color-text);
+      background: var(--color-surface);
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+
+    select[aria-invalid="true"],
+    input[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: var(--color-error);
+    }
+
+    button {
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 6px;
+      font-size: 1.125rem;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      min-height: 48px;
+      transition: background 0.2s;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background: var(--color-primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .status-message {
+      text-align: center;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .status-message:empty {
+      display: none;
+    }
+
+    .status-message[data-type="success"] {
+      color: var(--color-success);
+      background: #e8f5e9;
+    }
+
+    .status-message[data-type="error"] {
+      color: var(--color-error);
+      background: #ffebee;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>🎂 定制你的专属蛋糕</h1>
+  <a href="#main-content" class="skip-link">跳到主内容</a>
 
-  <!-- 蛋糕列表 -->
-  <div class="cakes" id="cakeList"></div>
+  <header>
+    <h1>甜蜜时光 · 定制蛋糕</h1>
+  </header>
 
-  <!-- 下单表单 -->
-  <div class="order-form">
-    <h2>📋 填写订单</h2>
-    <div class="form-group">
-      <label>选择蛋糕</label>
-      <select id="cakeSelect">
-      </select>
-    </div>
-    <div class="form-group">
-      <label>尺寸</label>
-      <select id="sizeSelect">
-        <option value="small">小 (约4寸)</option>
-        <option value="medium">中 (约6寸)</option>
-        <option value="large">大 (约8寸)</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>取货时间</label>
-      <input type="datetime-local" id="pickupTime" />
-    </div>
-    <div class="form-group">
-      <label>您的姓名</label>
-      <input type="text" id="customerName" required />
-    </div>
-    <div class="form-group">
-      <label>联系电话</label>
-      <input type="text" id="phone" required />
-    </div>
-    <div class="form-group">
-      <label>额外要求（留言）</label>
-      <textarea id="comments" rows="3" placeholder="例如：少糖、生日牌写“小明”"></textarea>
-    </div>
-    <button onclick="submitOrder()">提交订单</button>
-    <div id="orderMsg" class="success"></div>
-  </div>
+  <main id="main-content" tabindex="-1">
+    <section aria-labelledby="cakes-heading">
+      <h2 id="cakes-heading">我们的蛋糕</h2>
+      <div class="cakes" id="cakeList" role="list"></div>
+    </section>
+
+    <section aria-labelledby="order-heading" class="order-form">
+      <h2 id="order-heading">填写订单</h2>
+
+      <form id="orderForm" novalidate>
+        <div class="form-group">
+          <label for="cakeSelect">选择蛋糕 <span aria-hidden="true">*</span></label>
+          <select id="cakeSelect" required aria-required="true" aria-describedby="cake-hint">
+          </select>
+          <p id="cake-hint" class="hint">选择您想要的蛋糕款式</p>
+          <p id="cake-error" class="error-message" role="alert">请选择一个蛋糕</p>
+        </div>
+
+        <div class="form-group">
+          <label for="sizeSelect">尺寸 <span aria-hidden="true">*</span></label>
+          <select id="sizeSelect" required aria-required="true">
+            <option value="small">小（约4寸）</option>
+            <option value="medium">中（约6寸）</option>
+            <option value="large">大（约8寸）</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="pickupTime">取货时间 <span aria-hidden="true">*</span></label>
+          <input type="datetime-local" id="pickupTime" required aria-required="true" aria-describedby="time-hint" />
+          <p id="time-hint" class="hint">请选择您希望取货的日期和时间</p>
+          <p id="time-error" class="error-message" role="alert">请选择取货时间</p>
+        </div>
+
+        <div class="form-group">
+          <label for="customerName">您的姓名 <span aria-hidden="true">*</span></label>
+          <input type="text" id="customerName" required aria-required="true" autocomplete="name" aria-describedby="name-hint" />
+          <p id="name-hint" class="hint">请输入您的真实姓名</p>
+          <p id="name-error" class="error-message" role="alert">请输入您的姓名</p>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">联系电话 <span aria-hidden="true">*</span></label>
+          <input type="tel" id="phone" required aria-required="true" autocomplete="tel" aria-describedby="phone-hint" />
+          <p id="phone-hint" class="hint">请输入手机号码以便我们联系您</p>
+          <p id="phone-error" class="error-message" role="alert">请输入联系电话</p>
+        </div>
+
+        <div class="form-group">
+          <label for="comments">额外要求（留言）</label>
+          <textarea id="comments" rows="3" placeholder="例如：少糖、生日牌写"小明""></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">提交订单</button>
+      </form>
+
+      <div id="orderMsg" class="status-message" role="alert" aria-live="polite" aria-atomic="true"></div>
+    </section>
+  </main>
 
   <script>
     let cakes = [];
 
-    // 加载蛋糕列表
+    const orderForm = document.getElementById('orderForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const orderMsg = document.getElementById('orderMsg');
+
+    const fields = {
+      cakeSelect: { error: '请选择一个蛋糕' },
+      pickupTime: { error: '请选择取货时间' },
+      customerName: { error: '请输入您的姓名' },
+      phone: { error: '请输入联系电话' }
+    };
+
+    function setFieldError(id, hasError) {
+      const el = document.getElementById(id);
+      const errorEl = document.getElementById(id + '-error');
+      if (!el || !errorEl) return;
+      el.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+      errorEl.classList.toggle('visible', hasError);
+    }
+
+    function validateField(id) {
+      const el = document.getElementById(id);
+      const hasError = !el.value.trim();
+      setFieldError(id, hasError);
+      return !hasError;
+    }
+
+    function focusFirstError() {
+      for (const id of Object.keys(fields)) {
+        const el = document.getElementById(id);
+        if (el.getAttribute('aria-invalid') === 'true') {
+          el.focus();
+          return;
+      }
+      }
+    }
+
+    function showMessage(type, text) {
+      orderMsg.textContent = '';
+      requestAnimationFrame(() => {
+        orderMsg.textContent = text;
+        orderMsg.dataset.type = type;
+      });
+    }
+
     async function loadCakes() {
-      const res = await fetch('/api/cakes');
-      cakes = await res.json();
+      try {
+        const res = await fetch('/api/cakes');
+        cakes = await res.json();
+      } catch {
+        showMessage('error', '加载蛋糕列表失败，请刷新页面重试');
+        return;
+      }
+
       const listDiv = document.getElementById('cakeList');
       const select = document.getElementById('cakeSelect');
       listDiv.innerHTML = '';
-      select.innerHTML = '';
+      select.innerHTML = '<option value="">请选择蛋糕</option>';
+
       cakes.forEach((cake) => {
-        // 卡片
         const card = document.createElement('div');
         card.className = 'cake-card';
-        card.innerHTML = `
-          <h3>${cake.name}</h3>
-          <p>${cake.description}</p>
-          <p>💰 小: ¥${cake.price_small} / 中: ¥${cake.price_medium} / 大: ¥${cake.price_large}</p>
-        `;
+        card.setAttribute('role', 'listitem');
+        card.innerHTML =
+          '<h3>' + cake.name.replace(/</g, '&lt;') + '</h3>' +
+          '<p>' + cake.description.replace(/</g, '&lt;') + '</p>' +
+          '<p class="price">小: ¥' + cake.price_small + ' / 中: ¥' + cake.price_medium + ' / 大: ¥' + cake.price_large + '</p>';
         listDiv.appendChild(card);
-        // 下拉选项
+
         const option = document.createElement('option');
         option.value = cake.id;
         option.textContent = cake.name;
@@ -90,35 +374,72 @@
       });
     }
 
-    // 提交订单
-    async function submitOrder() {
-      const cake_id = document.getElementById('cakeSelect').value;
-      const size = document.getElementById('sizeSelect').value;
-      const pickup_time = document.getElementById('pickupTime').value;
-      const customer_name = document.getElementById('customerName').value;
-      const phone = document.getElementById('phone').value;
-      const comments = document.getElementById('comments').value;
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-      if (!customer_name || !phone || !pickup_time || !cake_id) {
-        document.getElementById('orderMsg').textContent = '请填写完整信息（请选择蛋糕、姓名、电话、取货时间）';
+      let valid = true;
+      for (const id of Object.keys(fields)) {
+        if (!validateField(id)) valid = false;
+      }
+
+      if (!valid) {
+        focusFirstError();
+        showMessage('error', '请填写所有必填项');
         return;
       }
 
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ customer_name, phone, cake_id: parseInt(cake_id, 10), size, pickup_time, comments })
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        document.getElementById('orderMsg').textContent = '✅ ' + data.message;
-        // 清空部分字段
-        document.getElementById('pickupTime').value = '';
-        document.getElementById('comments').value = '';
-      } else {
-        document.getElementById('orderMsg').textContent = '❌ ' + (data.error || '提交失败');
+      const cake_id = parseInt(document.getElementById('cakeSelect').value, 10);
+      if (!cake_id) {
+        setFieldError('cakeSelect', true);
+        document.getElementById('cakeSelect').focus();
+        showMessage('error', '请选择一个蛋糕');
+        return;
       }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '提交中...';
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer_name: document.getElementById('customerName').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            cake_id: cake_id,
+            size: document.getElementById('sizeSelect').value,
+            pickup_time: document.getElementById('pickupTime').value,
+            comments: document.getElementById('comments').value.trim()
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          showMessage('success', '订单提交成功！我们会尽快与您联系。');
+          document.getElementById('pickupTime').value = '';
+          document.getElementById('comments').value = '';
+          for (const id of Object.keys(fields)) {
+            setFieldError(id, false);
+          }
+        } else {
+          showMessage('error', data.error || '提交失败，请稍后重试');
+        }
+      } catch {
+        showMessage('error', '网络错误，请检查连接后重试');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '提交订单';
+      }
+    });
+
+    for (const id of Object.keys(fields)) {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => validateField(id));
+      el.addEventListener('input', () => {
+        if (el.getAttribute('aria-invalid') === 'true') {
+          validateField(id);
+        }
+      });
     }
 
     loadCakes();
